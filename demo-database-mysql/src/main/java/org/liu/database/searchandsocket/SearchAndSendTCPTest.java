@@ -78,7 +78,6 @@ public class SearchAndSendTCPTest {
 
         PrintWriter pw = new PrintWriter(new OutputStreamWriter(socket.getOutputStream()));
 
-        //以CRLF结尾，表示一条消息发送完了
         //登录
         pw.write(account);
         pw.flush();

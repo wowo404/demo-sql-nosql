@@ -60,6 +60,100 @@ db.getCollectionNames().forEach(
     }
 )
 `
+* 更改字段名，并迁移数据
+`
+db.getCollectionNames().forEach(
+    function(colName){
+        var pointId = parseInt(colName.replace('point_value_',''));
+        if(pointId >= 356){
+            print(colName);
+            db.getCollection(colName).find({'dcs_value_type':{$exists:true}}).forEach(
+                function(pointData){
+                    if(!pointData.dcs_value){
+                        pointData.dcs_value = false;
+                    }
+                    if(!pointData.dcs_value_str){
+                        pointData.dcs_value_str = '';
+                    }
+                    db.getCollection(colName).updateOne(
+                        {_id:pointData['_id']},
+                        {'$set':{'dataType': pointData.dcs_value_type,'switcher': pointData.dcs_value,'stringValue':pointData.dcs_value_str},
+                         '$unset':{'dcs_value_type':'','dcs_value':'','dcs_value_str':''}
+                        }
+                    )
+                }
+            )
+        }
+    }
+)
+`
+* 更加复杂的查询范例
+`
+db.getCollectionNames().forEach(
+    function(colName){
+        if(colName.startsWith('trend_data_')){
+            print(colName);
+            var interval = 0;
+            if(colName.indexOf('five_min') != -1){
+                interval = 300000;
+            }
+            if(colName.indexOf('fifteen_min') != -1){
+                interval = 900000;
+            }
+            if(colName.indexOf('thrity_min') != -1){
+                interval = 1800000;
+            }
+            if(colName.indexOf('one_hour') != -1){
+                interval = 3600000;
+            }
+            if(colName.indexOf('two_hour') != -1){
+                interval = 7200000;
+            }
+            if(colName.indexOf('three_hour') != -1){
+                interval = 10800000;
+            }
+            if(colName.indexOf('six_hour') != -1){
+                interval = 21600000;
+            }
+            if(colName.indexOf('twelve_hour') != -1){
+                interval = 43200000;
+            }
+            if(colName.indexOf('one_day') != -1){
+                interval = 86400000;
+            }
+            if(colName.indexOf('three_day') != -1){
+                interval = 259200000;
+            }
+            if(colName.indexOf('seven_day') != -1){
+                interval = 604800000;
+            }
+            if(colName.indexOf('fourteen_day') != -1){
+                interval = 1209600000;
+            }
+            if(colName.indexOf('one_month') != -1){
+                interval = 2592000000;
+            }
+            db.getCollection(colName).find({value:0}).forEach(
+                function(pointData){
+                    var originalDataColName = 'point_value_' + pointData.ev_id;
+                    var startTime = pointData.time - interval;
+                    var agg = db.getCollection(originalDataColName).aggregate([
+                        {$match:{'time':{$gte:startTime, $lt:pointData.time}}},
+                        {$group:{_id:null, avg:{$avg:'$value'}}}
+                    ]);
+                    if(agg.hasNext()){
+                        db.getCollection(colName).updateOne(
+                            {_id:pointData['_id']},
+                            {'$set':{'value': agg.next().avg}}
+                        )
+                    }
+                   
+                }
+            )
+        }
+    }
+)
+`
 * 查询值为NaN的列
 `
 db.getCollection(colName).find({'value':NaN})
