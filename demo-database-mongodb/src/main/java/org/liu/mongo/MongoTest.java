@@ -16,7 +16,6 @@ import org.bson.conversions.Bson;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.CyclicBarrier;
 
 @Slf4j
 public class MongoTest {
@@ -36,11 +35,17 @@ public class MongoTest {
 //        String username = "user_kzsn";
 //        String password = "user_kzsn";
         //开发环境
-        String host = "192.168.17.230";
+//        String host = "192.168.17.230";
+//        int port = 27017;
+//        String db = "logistics_test";
+//        String username = "root";
+//        String password = "root";
+        //外网连接测试环境
+        String host = "127.0.0.1";
         int port = 27017;
-        String db = "logistics_test";
-        String username = "root";
-        String password = "root";
+        String db = "manufacture_test";
+        String username = "user_test";
+        String password = "user_test";
         List<ServerAddress> addresses = new ArrayList<>();
         ServerAddress address = new ServerAddress(host, port);
         addresses.add(address);
@@ -87,23 +92,9 @@ public class MongoTest {
         }
     }
 
-    private static final int thread = 2000;
-    private static final CyclicBarrier barrier = new CyclicBarrier(thread, () -> {
-        log.info("先执行我。。。。。。。。。。");
-    });
-
     public static void main(String[] args) {
         log.info("---------start--------");
-        for (int i = 0; i < thread; i++) {
-            new Thread(() -> {
-                try {
-                    barrier.await();
-                    findDocument();
-                } catch (Exception e) {
-                    log.error(e.getMessage(), e);
-                }
-            }).start();
-        }
+        findDocument();
         log.info("---------------end-----------");
     }
 

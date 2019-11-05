@@ -126,7 +126,7 @@ public class MemcachedDemo {
 
     public static void get() throws InterruptedException, MemcachedException, TimeoutException, IOException {
         MemcachedClient client = configuration.getXMClient();
-        Object obj = client.get("pointPar");
+        Object obj = client.get("nPointValue_1");
         System.out.println("get from memcached:" + obj);
 
         client.shutdown();
