@@ -12,6 +12,13 @@
     <artifactId>demo-cache-memcached</artifactId>
 
     <dependencies>
+        <!--memcached客户端有3个：
+        https://blog.csdn.net/heiyueya/article/details/64441901
+        https://blog.csdn.net/heiyueya/article/details/64539990 -->
+        <!--官方提供的基于传统阻塞IO的java_memcached-release_2.0.1，要自己打包放入maven仓库：
+        https://github.com/gwhalin/Memcached-Java-Client -->
+        <!--Spymemcached：https://code.google.com/archive/p/spymemcached/ -->
+        <!--xmemcached：https://github.com/killme2008/xmemcached -->
         <dependency>
             <groupId>com.googlecode.xmemcached</groupId>
             <artifactId>xmemcached</artifactId>
