@@ -28,7 +28,7 @@ db.point_value_1
 db.getCollection('point_value_1').aggregate([{ $group: { _id : '$time', count: { $sum : 1 } } },{ $match: { count: { $gt : 1} } }])
 `
 
-* 更改数据类型
+* 更改数据类型:https://blog.csdn.net/hhtnan/article/details/78902774
 `
 db.getCollection('point_value_6527').find({'_id':ObjectId("5d1d9d7f67cb440db0019fbc")}).forEach(
     function(data){

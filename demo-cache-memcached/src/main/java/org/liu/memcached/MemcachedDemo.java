@@ -14,7 +14,7 @@ public class MemcachedDemo {
 
     public static void main(String[] args) throws InterruptedException, MemcachedException, TimeoutException, IOException {
 //        add();
-        set();
+//        set();
         get();
     }
 
@@ -127,8 +127,8 @@ public class MemcachedDemo {
 
     public static void get() throws InterruptedException, MemcachedException, TimeoutException, IOException {
         MemcachedClient client = configuration.getXMClient();
-        Object obj = client.get("test-liu-2");
-        System.out.println("get from memcached:" + obj);
+        List<TestMemcachedPO> list = client.get("test_add_list_1");
+        System.out.println("get from memcached:" + list);
 
         client.shutdown();
     }
