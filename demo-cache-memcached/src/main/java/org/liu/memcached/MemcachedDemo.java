@@ -1,5 +1,6 @@
 package org.liu.memcached;
 
+import net.rubyeye.xmemcached.CASOperation;
 import net.rubyeye.xmemcached.GetsResponse;
 import net.rubyeye.xmemcached.KeyIterator;
 import net.rubyeye.xmemcached.MemcachedClient;
@@ -8,14 +9,33 @@ import net.rubyeye.xmemcached.exception.MemcachedException;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.*;
+import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.TimeoutException;
 
 public class MemcachedDemo {
 
-    public static void main(String[] args) throws InterruptedException, MemcachedException, TimeoutException, IOException {
+    public static void main(String[] args) throws InterruptedException, MemcachedException, TimeoutException, IOException, BrokenBarrierException {
 //        add();
-//        set();
+        set();
         get();
+        CyclicBarrier barrier = new CyclicBarrier(10);
+        for (int i = 0; i < 10; i++) {
+            new Thread(() -> {
+                try {
+                    barrier.await();
+                    cas();
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                } catch (MemcachedException e) {
+                    e.printStackTrace();
+                } catch (TimeoutException e) {
+                    e.printStackTrace();
+                } catch (BrokenBarrierException e) {
+                    e.printStackTrace();
+                }
+            }).start();
+        }
     }
 
     private static MemcachedConfiguration configuration = new MemcachedConfiguration();
@@ -49,6 +69,12 @@ public class MemcachedDemo {
         //set
         boolean set = client.set("test-liu-2", 10, 200);
         System.out.println("set to memcached, result is:" + set);
+
+        TestMemcachedPO po = new TestMemcachedPO();
+        po.setId(1);
+        po.setName("zhang");
+        po.setBirthday(new Date());
+        client.set("test-abc-1", 0, po);
 
         client.shutdown();
     }
@@ -94,21 +120,40 @@ public class MemcachedDemo {
     public static void getsAndCAS() throws InterruptedException, MemcachedException, TimeoutException, IOException {
         MemcachedClient client = configuration.getXMClient();
 
-        client.set("test-abc-1", 100, 200);
-
-        GetsResponse<Object> gets = client.gets("test-abc-1");
+        GetsResponse<TestMemcachedPO> gets = client.gets("test-abc-1", 3);
         System.out.println("cas get from memcached, value is:" + gets.getValue());
 
-        TestMemcachedPO po = new TestMemcachedPO();
-        po.setId(2);
-        po.setName("zhang");
-        po.setBirthday(new Date());
-        boolean cas = client.cas("test-abc-1", 1000, po, gets.getCas());
+        TestMemcachedPO po = gets.getValue();
+        po.setId(po.getId() + 1);
+        boolean cas = client.cas("test-abc-1", 0, po, gets.getCas());
         System.out.println("cas operation, result is:" + cas);
 
         System.out.println("after cas, value is:" + client.get("test-abc-1"));
-
         client.shutdown();
+    }
+
+    public static void cas() throws InterruptedException, MemcachedException, TimeoutException {
+        MemcachedClient client = configuration.getXMClient();
+
+        boolean cas = client.cas("test-abc-1", 0, new CASOperation<TestMemcachedPO>() {
+            @Override
+            public int getMaxTries() {
+                return Integer.MAX_VALUE;
+            }
+
+            @Override
+            public TestMemcachedPO getNewValue(long currentCAS, TestMemcachedPO currentValue) {
+                if (null != currentValue) {
+                    currentValue.setId(currentValue.getId() + 1);
+                } else {
+                    currentValue = new TestMemcachedPO();
+                    currentValue.setId(1);
+                }
+                return currentValue;
+            }
+        });
+        System.out.println("cas operation, result is:" + cas);
+        System.out.println("after cas, value is:" + client.get("test-abc-1"));
     }
 
     public static void incrAndDecr() throws IOException, InterruptedException, MemcachedException, TimeoutException {
@@ -127,7 +172,7 @@ public class MemcachedDemo {
 
     public static void get() throws InterruptedException, MemcachedException, TimeoutException, IOException {
         MemcachedClient client = configuration.getXMClient();
-        List<TestMemcachedPO> list = client.get("test_add_list_1");
+        TestMemcachedPO list = client.get("test-abc-1");
         System.out.println("get from memcached:" + list);
 
         client.shutdown();
