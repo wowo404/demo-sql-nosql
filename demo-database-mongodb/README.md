@@ -59,6 +59,53 @@ db.getCollectionNames().forEach(
         }
     }
 )
+//使用mongo自带的$addFields、$toDouble、$convert来转换
+//https://stackoverflow.com/questions/56880268/how-to-convert-numberdecimal-to-double-in-mongodb-shell
+示例
+db.getCollectionNames().forEach(
+    function(colName){
+        //温度监测点ID
+        let templature = [1,3,9,11,15,16,17,18,19,20,21,23,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75,77,79,81,86,87,88,90,93,94,97,99,101,103,109,110,113,114,117,118,121,122,125,126,129,130,133,134,137,138,141,142,145,146,149,150,153,154,157,158,161,162,165,166,169,170,173,174,177,178,181,182,185,186,189,190,193,194,197,198,201,202,205,206,209,210,216,218,220,221,222,223,226,227,230,232,235,236,245,246,247,249,251,253,254,257,259,261,262,265,266,269,270,273,274,277,278,281,282,285,286,287,288,289,290,293,294];
+        //振动监测点ID
+        let vibration = [2,4,10,12,13,14,22,24,25,26,27,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64,66,68,70,72,74,76,78,80,82,83,84,89,91,92,98,100,102,104,111,112,115,116,119,120,123,124,127,128,131,132,135,136,139,140,143,144,147,148,151,152,155,156,159,160,163,164,167,168,171,172,175,176,179,180,183,184,187,188,191,192,195,196,199,200,203,204,207,208,211,212,213,215,217,219,224,225,228,229,233,234,237,238,239,240,241,242,243,244,248,250,252,255,256,258,260,263,264,267,268,271,272,275,276,279,280,283,284,291,292,295,296];
+        if(colName.startsWith('point_value')){
+            print(colName);
+            let maxValue;
+            let pointId = parseInt(colName.replace('point_value_',''));
+            let include = templature.includes(pointId);
+            if(include){
+                maxValue = 200;
+            }
+            let include2 = vibration.includes(pointId);
+            if(include2){
+                maxValue = 20;
+            }
+            if(!include && !include2){
+                return;
+            }
+            let agg = db.getCollection(colName).aggregate([
+                {$match: {'time':{$gte:1576573500000, $lte:1576573800000}}},
+                {$group:{_id:null, avg:{$avg:'$value'}}},
+                {$addFields:{avg:{$toDouble:'$avg'}}}
+                ]);
+            let avg = 0;
+            if(agg.hasNext()){
+                avg = agg.next().avg;
+            }
+            print(avg);
+            db.getCollection(colName).find({'time':{$gte:1576574400000,$lte:1576577400000},'value':{$eq:maxValue}}).forEach(
+                function(data){
+                    let result = Math.random() + parseFloat(avg);
+                    print(result);
+                    db.getCollection(colName).updateOne(
+                        {_id:data['_id']},
+                        {'$set':{'value': NumberDecimal(result)}}
+                    )
+                }
+            )
+        }
+    }
+)
 `
 * 更改字段名，并迁移数据
 `

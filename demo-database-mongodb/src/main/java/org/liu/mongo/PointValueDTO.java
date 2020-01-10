@@ -4,7 +4,6 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
-//@Document
 public class PointValueDTO implements Serializable{
 
 	private static final long serialVersionUID = 1L;
@@ -38,16 +37,18 @@ public class PointValueDTO implements Serializable{
 	private Integer data_source;//数据来源
 	
 	private Long time;
-	
-	private BigDecimal original_value;//
+
+	private Integer eigenvalueType;//特征值类型(0=众山网关,1=峰峰值,2=峰值,3=绝对均值,4=有效值,5=峭度,6=波形指标,7=峰值指标,8=脉冲指标,9=裕度指标,10=峭度指标,11=歪度,12=速度有效值,13=DCS)
+
+	private BigDecimal original_value;//原始值
 	
 	private BigDecimal value;//
 
-	private int dcs_value_type;//
+	private Integer dataType;//数据类型 1=整数 2=浮点数 3=字符 4=开关量
 
-	private boolean dcs_value;
+	private Boolean switcher;//开关量
 
-	private String dcs_value_str;//
+	private String stringValue;//字符串值
 	
 	private String bind_code;//网关编号
 
@@ -119,6 +120,14 @@ public class PointValueDTO implements Serializable{
 
 	public void setTime(Long time) {
 		this.time = time;
+	}
+
+	public Integer getEigenvalueType() {
+		return eigenvalueType;
+	}
+
+	public void setEigenvalueType(Integer eigenvalueType) {
+		this.eigenvalueType = eigenvalueType;
 	}
 
 	public BigDecimal getOriginal_value() {
@@ -265,27 +274,28 @@ public class PointValueDTO implements Serializable{
         this.value_unit = value_unit;
     }
 
-	public int getDcs_value_type() {
-		return dcs_value_type;
+	public Integer getDataType() {
+		return dataType;
 	}
 
-	public void setDcs_value_type(int dcs_value_type) {
-		this.dcs_value_type = dcs_value_type;
+	public void setDataType(Integer dataType) {
+		this.dataType = dataType;
 	}
 
-	public boolean isDcs_value() {
-		return dcs_value;
+	public Boolean getSwitcher() {
+		return switcher;
 	}
 
-	public void setDcs_value(boolean dcs_value) {
-		this.dcs_value = dcs_value;
+	public void setSwitcher(Boolean switcher) {
+		this.switcher = switcher;
 	}
 
-	public String getDcs_value_str() {
-		return dcs_value_str;
+	public String getStringValue() {
+		return stringValue;
 	}
 
-	public void setDcs_value_str(String dcs_value_str) {
-		this.dcs_value_str = dcs_value_str;
+	public void setStringValue(String stringValue) {
+		this.stringValue = stringValue;
 	}
+
 }

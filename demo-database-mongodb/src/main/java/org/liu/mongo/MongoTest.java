@@ -17,6 +17,9 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import static com.mongodb.client.model.Sorts.descending;
+import static org.liu.mongo.AggregationTest.pojoCodecRegistry;
+
 @Slf4j
 public class MongoTest {
 
@@ -42,7 +45,7 @@ public class MongoTest {
 //        String password = "root";
         //外网连接测试环境
         String host = "127.0.0.1";
-        int port = 27017;
+        int port = 27817;
         String db = "manufacture_test";
         String username = "user_test";
         String password = "user_test";
@@ -92,9 +95,19 @@ public class MongoTest {
         }
     }
 
+    public static void find(){
+        MongoCollection<PointValueDTO> collection = connect().getCollection("point_value_316", PointValueDTO.class);
+        Bson bson = Filters.eq("eigenvalueType", 0);
+        FindIterable<PointValueDTO> findIterable = collection.withCodecRegistry(pojoCodecRegistry).find(bson).sort(descending("_id"));
+        MongoCursor<PointValueDTO> iterator = findIterable.iterator();
+        while (iterator.hasNext()) {
+            System.out.println(iterator.next());
+        }
+    }
+
     public static void main(String[] args) {
         log.info("---------start--------");
-        findDocument();
+        find();
         log.info("---------------end-----------");
     }
 
