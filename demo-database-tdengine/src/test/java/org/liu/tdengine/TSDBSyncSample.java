@@ -19,7 +19,7 @@ public class TSDBSyncSample {
     private int tablesCount = 1;
     private int loopCount = 2;
     private int batchSize = 10;
-    private long beginTimestamp = 1519833600000L;
+    private long beginTimestamp = 1584547200000L;
 
     private long rowsInserted = 0;
 

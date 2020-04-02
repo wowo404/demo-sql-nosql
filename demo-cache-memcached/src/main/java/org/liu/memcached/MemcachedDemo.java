@@ -18,7 +18,7 @@ public class MemcachedDemo {
     public static void main(String[] args) throws InterruptedException, MemcachedException, TimeoutException, IOException, BrokenBarrierException {
 //        add();
         set();
-        get();
+//        get();
         CyclicBarrier barrier = new CyclicBarrier(10);
         for (int i = 0; i < 10; i++) {
             new Thread(() -> {
@@ -66,9 +66,6 @@ public class MemcachedDemo {
 
     public static void set() throws InterruptedException, MemcachedException, TimeoutException, IOException {
         MemcachedClient client = configuration.getXMClient();
-        //set
-        boolean set = client.set("test-liu-2", 10, 200);
-        System.out.println("set to memcached, result is:" + set);
 
         TestMemcachedPO po = new TestMemcachedPO();
         po.setId(1);

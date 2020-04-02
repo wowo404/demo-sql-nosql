@@ -230,3 +230,25 @@ db.system.js.save({
 })
 db.eval('change_value_type()')
 `
+* mongo可以这样用js
+`
+Order.updateMany({
+            created: {$gte: new Date(new Date().getTime() - 1 * 60 * 60 * 1000)},
+            $or: [{practiceUnit: {$exists: false}}, {practiceUnit: ''}],
+            status: 'waiting'
+        },{$set: {practiceUnit: 'internal'}})
+        .then(orders => {
+            console.info(orders);
+        })
+        .catch(err => next(err));
+
+`
+
+`db.getCollectionNames().forEach(
+     function(colName){
+         if(colName.startsWith('trend_data_')){
+             print(colName);
+             db.getCollection(colName).remove({'time':{'$gt':1581564636802}});
+         }
+     }
+ )`
