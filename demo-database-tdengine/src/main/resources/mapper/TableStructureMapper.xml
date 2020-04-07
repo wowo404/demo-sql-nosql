@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.taosdata.jdbc.springbootdemo.dao.TableStructureMapper">
+
+    <resultMap id="BaseResultMap" type="com.taosdata.jdbc.springbootdemo.domain.TableStructure">
+        <id column="Field" jdbcType="VARCHAR" property="field" />
+        <result column="Type" jdbcType="VARCHAR" property="type" />
+        <result column="Length" jdbcType="DOUBLE" property="length" />
+        <result column="Note" jdbcType="VARCHAR" property="note" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        Field, Type, Length, Note
+    </sql>
+
+    <select id="describeTable" resultMap="BaseResultMap">
+        describe #{tableName}
+    </select>
+
+</mapper>

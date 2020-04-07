@@ -4,3 +4,32 @@ server:
 spring:
   application:
     name: tdengine
+  datasource:
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 5
+      max-wait: 60000
+      validation-query: select server_status()
+      validation-query-timeout: 5000
+      test-on-borrow: false
+      test-on-return: false
+      test-while-idle: true
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 600000
+      max-evictable-idle-time-millis: 900000
+    driver-class-name: com.taosdata.jdbc.TSDBDriver
+    url: jdbc:TAOS://192.168.17.230:6020/test
+    username: root
+    password: taosdata
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+
+logging:
+  level:
+    com:
+      taosdata:
+        jdbc:
+          springbootdemo:
+            dao: debug
