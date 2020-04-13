@@ -18,6 +18,7 @@
     	<module>demo-database-mongodb</module>
     	<module>demo-database-mysql</module>
         <module>demo-database-tdengine</module>
+        <module>demo-cache-redis-lettuce</module>
     </modules>
 
     <properties>

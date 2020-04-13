@@ -6,9 +6,9 @@ spring:
     name: tdengine
   datasource:
     druid:
-      initial-size: 5
-      min-idle: 5
-      max-active: 5
+      initial-size: 1
+      min-idle: 1
+      max-active: 8
       max-wait: 60000
       validation-query: select server_status()
       validation-query-timeout: 5000
@@ -18,10 +18,26 @@ spring:
       time-between-eviction-runs-millis: 60000
       min-evictable-idle-time-millis: 600000
       max-evictable-idle-time-millis: 900000
+      keep-alive: true
+      #如果存在连接泄漏的问题，打开下面3个配置进行检查，对性能有影响
+#      remove-abandoned: true
+#      remove-abandoned-timeout-millis: 1800000
+#      log-abandoned: true
     driver-class-name: com.taosdata.jdbc.TSDBDriver
     url: jdbc:TAOS://192.168.17.230:6020/test
     username: root
     password: taosdata
+  redis:
+    host: 192.168.17.230
+    port: 6379
+    password: e41cb7be6c52
+    database: 0
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        max-wait: 10000
+        min-idle: 0
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml
