@@ -1,6 +1,7 @@
 package org.liu.demo.cache;
 
 import com.alibaba.fastjson.JSON;
+import io.lettuce.core.LettuceFutures;
 import io.lettuce.core.RedisClient;
 import io.lettuce.core.RedisFuture;
 import io.lettuce.core.api.StatefulRedisConnection;
@@ -114,6 +115,26 @@ public class LettuceAsyncTest {
         }, sharedExecutor);
 
         System.out.println(future.isDone());
+    }
+
+    @Test
+    public void setMultipleKeys(){
+        List<RedisFuture<String>> futures = new ArrayList<RedisFuture<String>>();
+
+        for (int i = 0; i < 10; i++) {
+            futures.add(commands.set("key-" + i, "value-" + i));
+        }
+
+        LettuceFutures.awaitAll(1, TimeUnit.MINUTES, futures.toArray(new RedisFuture[futures.size()]));
+    }
+
+    @Test
+    public void await() throws InterruptedException {
+        RedisFuture<String> future = commands.get("key");
+
+        if(!future.await(1, TimeUnit.MINUTES)) {
+            System.out.println("Could not complete within the timeout");
+        }
     }
 
 }
