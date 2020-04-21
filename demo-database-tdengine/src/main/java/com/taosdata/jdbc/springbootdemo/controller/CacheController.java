@@ -1,8 +1,12 @@
 package com.taosdata.jdbc.springbootdemo.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import com.taosdata.jdbc.springbootdemo.domain.ClientMessageDTO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.BoundListOperations;
+import org.springframework.data.redis.core.ListOperations;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,9 +19,82 @@ public class CacheController {
 
     @Autowired
     private RedisTemplate<Object, Object> redisTemplate;
+    @Autowired
+    private StringRedisTemplate stringRedisTemplate;
+    @Autowired
+    private RedisTemplate<String, Object> stringKeyRedisTemplate;
+    @Autowired
+    private RedisTemplate<String, Object> jacksonRedisTemplate;
+    @Autowired
+    private RedisTemplate<String, Object> fastJsonRedisTemplate;
+
+    @GetMapping("testRedisTemplate")
+    public void testRedisTemplate(){
+        ClientMessageDTO dto = new ClientMessageDTO();
+        dto.setMsg("a");
+        dto.setMsgType(1);
+        dto.setTime("20200408101010");
+
+        redisTemplate.opsForValue().set("obj-1", dto);
+
+        Object o = redisTemplate.opsForValue().get("obj-1");
+        System.out.println(o);
+    }
+
+    @GetMapping("testStringRedisTemplate")
+    public void testStringRedisTemplate(){
+        String s = stringRedisTemplate.opsForValue().get("string-key-value-");
+        System.out.println(s);
+    }
+
+    @GetMapping("testStringKeyRedisTemplate")
+    public void testStringKeyRedisTemplate(){
+        ClientMessageDTO dto = new ClientMessageDTO();
+        dto.setMsg("a");
+        dto.setMsgType(1);
+        dto.setTime("20200408101010");
+        stringKeyRedisTemplate.boundValueOps("string-1").set(dto);
+
+        Object o = stringKeyRedisTemplate.boundValueOps("string-1").get();
+        System.out.println(o);
+    }
+
+    @GetMapping("testJacksonRedisTemplate")
+    public void testJacksonRedisTemplate(){
+        ClientMessageDTO dto = new ClientMessageDTO();
+        dto.setMsg("a");
+        dto.setMsgType(1);
+        dto.setTime("20200408101010");
+        jacksonRedisTemplate.boundValueOps("jackson-1").set(dto);
+
+        ClientMessageDTO o2 = (ClientMessageDTO) jacksonRedisTemplate.boundValueOps("jackson-1").get();
+        System.out.println(o2);
+
+        ClientMessageDTO dto1 = new ClientMessageDTO();
+        dto1.setMsg("b");
+        dto1.setMsgType(2);
+        dto1.setTime("20200408101011");
+        jacksonRedisTemplate.boundListOps("jackson-list-1").leftPushAll(dto, dto1);
+
+        List<ClientMessageDTO> list = (List)jacksonRedisTemplate.boundListOps("jackson-list-1").range(0, Integer.MAX_VALUE);
+        System.out.println(list);
+    }
+
+    @GetMapping("testFastJsonRedisTemplate")
+    public void testFastJsonRedisTemplate(){
+        ClientMessageDTO dto = new ClientMessageDTO();
+        dto.setMsg("a");
+        dto.setMsgType(1);
+        dto.setTime("20200408101010");
+        fastJsonRedisTemplate.boundValueOps("fastjson-1").set(dto);
+
+        JSONObject o2 = (JSONObject) fastJsonRedisTemplate.boundValueOps("fastjson-1").get();
+        ClientMessageDTO clientMessageDTO = o2.toJavaObject(ClientMessageDTO.class);
+        System.out.println(clientMessageDTO);
+    }
 
     @GetMapping("saveToHash")
-    public String saveToHash(String message){
+    public String saveToHash(String key, String message){
         ClientMessageDTO dto = new ClientMessageDTO();
         dto.setMsg("a" + message);
         dto.setMsgType(1);
@@ -36,23 +113,29 @@ public class CacheController {
         map.put("lastDataTime", now);
         map.put("dataList", dataList);
 
-        redisTemplate.opsForHash().putAll("client_message_1987", map);
+        redisTemplate.opsForHash().putAll("client_message_" + key, map);
+        //key和value必须是string，不然会报ClassCastException
+//        stringRedisTemplate.opsForHash().putAll("hash_string_key_" + key, map);
+        stringKeyRedisTemplate.boundHashOps("string_key_hash_" + key).putAll(map);
+        jacksonRedisTemplate.boundHashOps("json_value_hash_" + key).putAll(map);
         return "success";
     }
 
     @GetMapping("queryHash")
-    public List<ClientMessageDTO> queryHash(String message){
-        ClientMessageDTO dto = new ClientMessageDTO();
-        dto.setMsg("a" + message);
-        dto.setMsgType(1);
-        dto.setTime("20200408101010");
-        List<ClientMessageDTO> dataList = (List<ClientMessageDTO>) redisTemplate.opsForHash().get("client_message_1987", "dataList");
-        if (dataList.size() >= 10) {
-            dataList.remove(0);
+    public String queryHash(String key){
+        Map<Object, Object> entries = redisTemplate.opsForHash().entries(key);
+        for (Map.Entry<Object, Object> entry : entries.entrySet()) {
+            System.out.println(entry.getKey() + " --- " + entry.getValue());
         }
-        dataList.add(dto);
-        redisTemplate.opsForHash().put("client_message_1987", "dataList", dataList);
-        return (List<ClientMessageDTO>) redisTemplate.opsForHash().get("client_message_1987", "dataList");
+        Map<Object, Object> entries1 = jacksonRedisTemplate.opsForHash().entries(key);
+        for (Map.Entry<Object, Object> entry : entries1.entrySet()) {
+            System.out.println(entry.getKey() + " --- " + entry.getValue());
+        }
+        Map<Object, Object> entries2 = stringKeyRedisTemplate.opsForHash().entries(key);
+        for (Map.Entry<Object, Object> entry : entries2.entrySet()) {
+            System.out.println(entry.getKey() + " --- " + entry.getValue());
+        }
+        return "success";
     }
 
     @GetMapping("operateList")
@@ -68,6 +151,26 @@ public class CacheController {
         }
         redisTemplate.opsForList().rightPush("data_1987", dto);
         return redisTemplate.opsForList().range("data_1987", 0, Integer.MAX_VALUE);
+    }
+
+    @GetMapping("operateJacksonList")
+    public void operateJacksonList(String message){
+        ClientMessageDTO dto = new ClientMessageDTO();
+        dto.setMsg("a" + message);
+        dto.setMsgType(1);
+        dto.setTime("20200408101010");
+
+        BoundListOperations<String, Object> operations = jacksonRedisTemplate.boundListOps("jackson-list-pop-push-2");
+        //如果返回值是个Collection，并且无数据的话，不会返回null，会返回一个空集合
+        List<ClientMessageDTO> list1 = (List)operations.range(0, Integer.MAX_VALUE);
+        System.out.println(list1);
+        Long size = operations.size();
+        if (null != size && size >= 10) {
+            operations.leftPop();
+        }
+        operations.rightPush(dto);
+        List<ClientMessageDTO> list = (List)operations.range(0, Integer.MAX_VALUE);
+        System.out.println(list);
     }
 
 }
