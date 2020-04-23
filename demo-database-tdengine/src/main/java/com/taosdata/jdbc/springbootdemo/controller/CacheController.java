@@ -3,15 +3,13 @@ package com.taosdata.jdbc.springbootdemo.controller;
 import com.alibaba.fastjson.JSONObject;
 import com.taosdata.jdbc.springbootdemo.domain.ClientMessageDTO;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.BoundListOperations;
-import org.springframework.data.redis.core.ListOperations;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.*;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 @RequestMapping("cache")
 @RestController
@@ -61,6 +59,13 @@ public class CacheController {
 
     @GetMapping("testJacksonRedisTemplate")
     public void testJacksonRedisTemplate(){
+        Date now = new Date();
+        jacksonRedisTemplate.boundValueOps("jackson-single-value-1").set(now);
+        Date o = (Date) jacksonRedisTemplate.boundValueOps("jackson-single-value-1").get();
+        System.out.println(o);
+
+        jacksonRedisTemplate.delete("jackson-single-value-1");
+
         ClientMessageDTO dto = new ClientMessageDTO();
         dto.setMsg("a");
         dto.setMsgType(1);
@@ -171,6 +176,15 @@ public class CacheController {
         operations.rightPush(dto);
         List<ClientMessageDTO> list = (List)operations.range(0, Integer.MAX_VALUE);
         System.out.println(list);
+    }
+
+    @GetMapping("testExpire")
+    public void testExpire(){
+        BoundValueOperations<String, Object> operations = jacksonRedisTemplate.boundValueOps("jackson-expire-1");
+        Boolean flag = operations.setIfAbsent(System.currentTimeMillis());
+
+        operations.expire(20, TimeUnit.SECONDS);
+        System.out.println(flag);
     }
 
 }
