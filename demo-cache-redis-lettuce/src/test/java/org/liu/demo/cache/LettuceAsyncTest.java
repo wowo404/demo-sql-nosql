@@ -14,7 +14,9 @@ import org.junit.Test;
 
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class LettuceAsyncTest {
 
@@ -40,8 +42,8 @@ public class LettuceAsyncTest {
 
     @After
     public void destroy(){
-        connection.close();
-        redisClient.shutdown();
+//        connection.close();
+//        redisClient.shutdown();
     }
 
     @Test
@@ -91,7 +93,7 @@ public class LettuceAsyncTest {
 
     @Test
     public void getWithPush(){
-        RedisFuture<String> future = commands.get("snow_flake_data_center_id_");
+        RedisFuture<String> future = commands.get("first-object-1");
         //push style
         future.thenAccept(new Consumer<String>() {
             @Override
@@ -130,11 +132,64 @@ public class LettuceAsyncTest {
 
     @Test
     public void await() throws InterruptedException {
-        RedisFuture<String> future = commands.get("key");
+        RedisFuture<String> future = commands.get("key-1");
 
         if(!future.await(1, TimeUnit.MINUTES)) {
             System.out.println("Could not complete within the timeout");
         }
+    }
+
+    @Test
+    public void futureChaining(){
+        RedisFuture<String> future = commands.get("key-1");
+        future.thenApply(new Function<String, Integer>() {
+            @Override
+            public Integer apply(String value) {
+                return value.length();
+            }
+        }).thenAccept(new Consumer<Integer>() {
+            @Override
+            public void accept(Integer integer) {
+                System.out.println("Got value: " + integer);
+            }
+        });
+        //future.thenApply(String::length)
+        //    .thenAccept(integer -> System.out.println("Got value: " + integer));
+    }
+
+    @Test
+    public void withErrorHandler(){
+        RedisFuture<String> future = commands.get("first-object-1");
+        future.handle(new BiFunction<String, Throwable, String>() {
+            @Override
+            public String apply(String value, Throwable throwable) {
+                if(throwable != null) {
+                    throwable.printStackTrace();
+                    return "default value";
+                }
+                return value;
+            }
+        }).thenAccept(new Consumer<String>() {
+            @Override
+            public void accept(String value) {
+                System.out.println("Got value: " + value);
+            }
+        }).thenRun(() -> System.out.println("--"));
+    }
+
+    @Test
+    public void withExceptionally(){
+        RedisFuture<String> future = commands.get("first-object-1");
+        future.exceptionally(new Function<Throwable, String>() {
+            @Override
+            public String apply(Throwable throwable) {
+                if (throwable instanceof IllegalStateException) {
+                    return "default value";
+                }
+
+                return "other default value";
+            }
+        });
     }
 
 }
