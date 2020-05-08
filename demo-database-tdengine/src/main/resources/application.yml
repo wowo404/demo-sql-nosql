@@ -32,6 +32,7 @@ spring:
     port: 6379
     password: e41cb7be6c52
     database: 0
+    timeout: 10s
     lettuce:
       pool:
         max-active: 8
@@ -39,7 +40,6 @@ spring:
         max-wait: 10000
         min-idle: 0
       shutdown-timeout: 100ms
-    timeout: 10s
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml

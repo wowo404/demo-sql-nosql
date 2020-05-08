@@ -1,6 +1,8 @@
 package com.taosdata.jdbc.springbootdemo.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.opengroup.manufacture.common.facade.dto.ForecastValueDTO;
+import com.opengroup.manufacture.common.facade.model.CheckAllElementsIsSameMap;
 import com.taosdata.jdbc.springbootdemo.domain.ClientMessageDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.*;
@@ -65,6 +67,21 @@ public class CacheController {
         System.out.println(o);
 
         jacksonRedisTemplate.delete("jackson-single-value-1");
+
+        jacksonRedisTemplate.boundValueOps("jackson-single-value-int").set(100);
+        Object intObj = jacksonRedisTemplate.boundValueOps("jackson-single-value-int").get();
+        int intValue = (int) intObj;
+        System.out.println(intValue);
+
+        jacksonRedisTemplate.boundValueOps("jackson-single-value-string").set("ok it's me!");
+        Object stringObj = jacksonRedisTemplate.boundValueOps("jackson-single-value-string").get();
+        String stringValue = (String) stringObj;
+        System.out.println(stringValue);
+
+        jacksonRedisTemplate.boundValueOps("jackson-single-value-boolean").set(true);
+        Object booleanObj = jacksonRedisTemplate.boundValueOps("jackson-single-value-boolean").get();
+        Boolean booleanValue = (Boolean) booleanObj;
+        System.out.println(booleanValue);
 
         ClientMessageDTO dto = new ClientMessageDTO();
         dto.setMsg("a");
@@ -178,6 +195,36 @@ public class CacheController {
         System.out.println(list);
     }
 
+    @GetMapping("operateJacksonHash")
+    public void operateJacksonHash(){
+        ClientMessageDTO dto = new ClientMessageDTO();
+        dto.setMsg("a");
+        dto.setMsgType(1);
+        dto.setTime("20200408101010");
+        //查询一个不存在的key，获取size，size不会为null，为0
+        BoundHashOperations<String, Object, Object> operations = jacksonRedisTemplate.boundHashOps("jackson-hash-4");
+        Long size = operations.size();
+        if (size == 0) {
+            operations.put(1, "a");
+            operations.put(2, 1);
+            operations.put(3, new Date());
+            operations.put(4, dto);
+            operations.put(1, 100);//这里会将key=1的值替换掉
+            operations.put("1", "abc");//这里是插入了一个新的key和value
+        }
+
+        Map<Object, Object> entries = operations.entries();
+        for (Map.Entry<Object, Object> entry : entries.entrySet()) {
+            System.out.print(entry.getKey());
+            System.out.print(" -- ");
+            System.out.println(entry.getValue());
+        }
+
+        BoundHashOperations<String, Object, Object> ops = jacksonRedisTemplate.boundHashOps("jackson-hash-5");
+        List<ClientMessageDTO> values = (List)ops.values();
+        System.out.println(values);
+    }
+
     @GetMapping("testExpire")
     public void testExpire(){
         BoundValueOperations<String, Object> operations = jacksonRedisTemplate.boundValueOps("jackson-expire-1");
@@ -185,6 +232,34 @@ public class CacheController {
 
         operations.expire(20, TimeUnit.SECONDS);
         System.out.println(flag);
+    }
+
+    @GetMapping("testJacksonHasUnknownProperties")
+    public void testJacksonHasUnknownProperties(){
+        BoundValueOperations<String, Object> operations = jacksonRedisTemplate.boundValueOps("forecast_value_7022_1");
+        ForecastValueDTO dto = (ForecastValueDTO) operations.get();
+
+        System.out.println(dto);
+    }
+
+    @GetMapping("testSaveMapAsValue")
+    public void testSaveMapAsValue(){
+        BoundValueOperations<String, Object> operations = jacksonRedisTemplate.boundValueOps("jackson-map-as-value-1");
+
+        //这个数据结构转json放入redis再取出来后有问题
+        CheckAllElementsIsSameMap<Long, Boolean> first = (CheckAllElementsIsSameMap<Long, Boolean>) operations.get();
+        System.out.println(first);
+
+        CheckAllElementsIsSameMap<Long, Boolean> map = new CheckAllElementsIsSameMap<>(false);
+        map.put(1L, true);
+        map.put(2L, false);
+        operations.set(map);
+
+        CheckAllElementsIsSameMap<Long, Boolean> map1 = (CheckAllElementsIsSameMap<Long, Boolean>) operations.get();
+        map1.put(1L, false);
+        map1.put(2L, true);
+
+        operations.set(map1);
     }
 
 }
