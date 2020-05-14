@@ -25,4 +25,5 @@ public interface MetersMapper {
 
     int batchInsert(List<MetersExt> metersList);
 
+    int createStream(@Param("startTime")Date startTime, @Param("interval") Integer interval);
 }

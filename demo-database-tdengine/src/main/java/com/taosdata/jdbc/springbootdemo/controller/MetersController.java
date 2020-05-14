@@ -61,4 +61,9 @@ public class MetersController {
         return metersService.batchInsert(meters);
     }
 
+    @GetMapping("createStream")
+    public int createStream(@DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date startTime, Integer interval){
+        return metersService.createStream(startTime, interval);
+    }
+
 }

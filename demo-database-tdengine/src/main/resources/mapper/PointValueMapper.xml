@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.taosdata.jdbc.springbootdemo.dao.PointValueMapper">
+
+    <resultMap id="BaseResultMap" type="com.taosdata.jdbc.springbootdemo.domain.PointValue">
+        <id column="time" jdbcType="TIMESTAMP" property="time" />
+        <result column="original_value" jdbcType="INTEGER" property="originalValue" />
+        <result column="number_value" jdbcType="INTEGER" property="numberValue" />
+        <result column="switcher" jdbcType="INTEGER" property="switcher" />
+        <result column="string_value" jdbcType="INTEGER" property="stringValue" />
+        <result column="monitor_id" jdbcType="BINARY" property="monitorId" />
+        <result column="point_variable_id" jdbcType="BINARY" property="pointVariableId" />
+        <result column="point_variable_unit" jdbcType="BINARY" property="pointVariableUnit" />
+        <result column="data_type" jdbcType="BINARY" property="dataType" />
+        <result column="trend_data_type" jdbcType="BINARY" property="trendDataType" />
+    </resultMap>
+
+    <sql id="Base_number_column_list">
+        time, original_value, number_value, monitor_id, point_variable_id, point_variable_unit, data_type, trend_data_type
+    </sql>
+    <sql id="Base_boolean_column_list">
+        time, switcher, monitor_id, point_variable_id, point_variable_unit, data_type, trend_data_type
+    </sql>
+    <sql id="Base_string_column_list">
+        time, string_value, monitor_id, point_variable_id, point_variable_unit, data_type, trend_data_type
+    </sql>
+    <sql id="number_column_list">
+        time, original_value, number_value
+    </sql>
+    <sql id="boolean_column_list">
+        time, switcher
+    </sql>
+    <sql id="string_column_list">
+        time, string_value
+    </sql>
+    <sql id="where_condition">
+        <where>
+            <if test="null != monitorId">
+                and monitor_id = #{monitorId}
+            </if>
+            <if test="null != pointVariableId">
+                and point_variable_id = #{pointVariableId}
+            </if>
+            <if test="null != startTime">
+                and time &gt; #{startTime}
+            </if>
+            <if test="null != endTime">
+                and time &lt; #{endTime}
+            </if>
+            <if test="null != trendDataType">
+                and trend_data_type = #{trendDataType}
+            </if>
+        </where>
+    </sql>
+    <insert id="insertNumberTable" parameterType="com.taosdata.jdbc.springbootdemo.domain.PointValueReq">
+        insert into ${tableName} using ${superTableName} tags (#{monitorId}, #{pointVariableId}, #{pointVariableUnit}, #{dataType})
+        values
+        (#{time}, #{originalValue}, #{numberValue})
+    </insert>
+    <insert id="insertBooleanTable" parameterType="com.taosdata.jdbc.springbootdemo.domain.PointValueReq">
+        insert into ${tableName} using ${superTableName} tags (#{monitorId}, #{pointVariableId}, #{pointVariableUnit}, #{dataType})
+        values
+        (#{time}, #{switcher})
+    </insert>
+    <insert id="insertStringTable" parameterType="com.taosdata.jdbc.springbootdemo.domain.PointValueReq">
+        insert into ${tableName} using ${superTableName} tags (#{monitorId}, #{pointVariableId}, #{pointVariableUnit}, #{dataType})
+        values
+        (#{time}, #{stringValue})
+    </insert>
+
+    <select id="queryFromSonTable" resultMap="BaseResultMap" parameterType="com.taosdata.jdbc.springbootdemo.domain.QueryVariableReq">
+        select * from ${tableName}
+        <include refid="where_condition"/>
+        order by time ${ascDesc}
+    </select>
+
+
+</mapper>

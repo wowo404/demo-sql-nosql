@@ -49,4 +49,7 @@ public class MetersService {
         return metersMapper.batchInsert(metersList);
     }
 
+    public int createStream(Date startTime, Integer interval) {
+        return metersMapper.createStream(startTime, interval);
+    }
 }

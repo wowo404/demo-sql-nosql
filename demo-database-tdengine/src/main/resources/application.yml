@@ -24,7 +24,7 @@ spring:
 #      remove-abandoned-timeout-millis: 1800000
 #      log-abandoned: true
     driver-class-name: com.taosdata.jdbc.TSDBDriver
-    url: jdbc:TAOS://192.168.17.230:6020/test
+    url: jdbc:TAOS://192.168.17.230:6020/manufacture
     username: root
     password: taosdata
   redis:

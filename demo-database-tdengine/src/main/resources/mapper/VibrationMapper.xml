@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.taosdata.jdbc.springbootdemo.dao.VibrationMapper">
+
+    <resultMap id="BaseResultMap" type="com.taosdata.jdbc.springbootdemo.domain.Vibration">
+        <id column="ts" jdbcType="TIMESTAMP" property="ts" />
+        <result column="value" jdbcType="DECIMAL" property="value" />
+        <result column="monitor_id" jdbcType="BIGINT" property="monitorId" />
+        <result column="direction" jdbcType="VARCHAR" property="direction" />
+    </resultMap>
+
+    <update id="createSuperTable">
+        create table vibration (ts timestamp, value double) tags (monitor_id bigint, direction binary(10))
+    </update>
+
+    <update id="createTable" >
+        create table if not exists ${tableName} using vibration tags (#{monitorId,jdbcType=BIGINT}, #{direction,jdbcType=VARCHAR})
+    </update>
+
+    <sql id="Base_Column_List">
+        ts, value, monitor_id, direction
+    </sql>
+
+    <sql id="son_column_list">
+        ts, value
+    </sql>
+
+    <sql id="where_condition">
+        <where>
+            <if test="ts != null">
+                and ts &gt; #{ts}
+            </if>
+            <if test="monitorId != null">
+                and monitor_id = #{monitorId}
+            </if>
+            <if test="direction != null">
+                and direction = #{direction}
+            </if>
+        </where>
+    </sql>
+
+    <select id="countFromSuperTable" resultType="int">
+        select count(*)
+        from vibration
+        <include refid="where_condition"/>
+    </select>
+
+    <select id="avgFromSuperTable" resultType="double">
+        select avg(f1)
+        from vibration
+        <include refid="where_condition"/>
+        group by direction
+    </select>
+
+    <select id="selectFromSuperTable" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from vibration
+        <include refid="where_condition"/>
+        order by ts desc
+        <if test="limit != null">
+            limit #{limit,jdbcType=BIGINT}
+        </if>
+        <if test="offset != null">
+            offset #{offset,jdbcType=BIGINT}
+        </if>
+    </select>
+
+    <select id="select" resultMap="BaseResultMap">
+        select
+        <include refid="son_column_list" />
+        from ${tableName}
+        order by ts desc
+        <if test="limit != null">
+            limit #{limit,jdbcType=BIGINT}
+        </if>
+        <if test="offset != null">
+            offset #{offset,jdbcType=BIGINT}
+        </if>
+    </select>
+
+    <insert id="insert" parameterType="com.taosdata.jdbc.springbootdemo.domain.MetersExt" >
+        insert into ${tableName} (<include refid="son_column_list"/>)
+        using vibration tags (#{monitorId,jdbcType=BIGINT}, #{direction,jdbcType=VARCHAR})
+        values
+        (now, #{value,jdbcType=DECIMAL})
+    </insert>
+
+    <insert id="batchInsert" parameterType="java.util.List" >
+        insert into ${tableName} i<include refid="son_column_list"/>)
+        using vibration tags (#{monitorId,jdbcType=BIGINT}, #{direction,jdbcType=VARCHAR})
+        values
+        <foreach separator=" " collection="list" item="item" index="index" >
+            (now + #{index}a, #{item.value})
+        </foreach>
+    </insert>
+
+
+</mapper>

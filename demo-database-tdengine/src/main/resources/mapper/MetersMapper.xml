@@ -81,6 +81,14 @@
             offset #{offset,jdbcType=BIGINT}
         </if>
     </select>
+    <select id="createStream" resultType="java.lang.Integer">
+        create table trend_five_min as
+        select avg(f1)
+        from meters
+        where ts &gt; #{startTime}
+        interval(#{interval}M)
+        group by areaid
+    </select>
 
     <insert id="insert" parameterType="com.taosdata.jdbc.springbootdemo.domain.MetersExt" >
         insert into ${tableName} (ts, f1, f2, f3) values (now, #{f1,jdbcType=INTEGER}, #{f2,jdbcType=INTEGER}, #{f3,jdbcType=INTEGER})
