@@ -262,4 +262,15 @@ public class CacheController {
         operations.set(map1);
     }
 
+    @GetMapping("testSet")
+    public void testSet(){
+        BoundSetOperations<String, Object> ops = jacksonRedisTemplate.boundSetOps("my-set-1");
+        ops.add(14565476587686L);
+        ops.add(2L);
+        ops.add(3L);
+
+        Set<Object> members = ops.members();
+        System.out.println(members);
+    }
+
 }

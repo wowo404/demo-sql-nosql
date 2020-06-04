@@ -1,31 +1,32 @@
 package com.taosdata.jdbc.springbootdemo.controller;
 
 import com.taosdata.jdbc.springbootdemo.domain.PointValue;
+import com.taosdata.jdbc.springbootdemo.domain.PointValueListReq;
 import com.taosdata.jdbc.springbootdemo.domain.PointValueReq;
-import com.taosdata.jdbc.springbootdemo.domain.QueryVariableReq;
-import com.taosdata.jdbc.springbootdemo.service.PointVariableService;
+import com.taosdata.jdbc.springbootdemo.service.PointValueService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.Valid;
 import java.util.List;
 
-@RequestMapping("pointVariable")
+@RequestMapping("pointValue")
 @RestController
-public class PointVariableController {
+public class PointValueController {
 
     @Autowired
-    private PointVariableService pointVariableService;
+    private PointValueService pointValueService;
 
     @PostMapping("insert")
-    public int insert(PointValueReq pointValueReq){
-        return pointVariableService.insert(pointValueReq);
+    public int insert(@Valid PointValueReq pointValueReq){
+        return pointValueService.insert(pointValueReq);
     }
 
     @PostMapping("queryFromSonTable")
-    public List<PointValue> queryFromSonTable(QueryVariableReq req){
-        return pointVariableService.queryFromSonTable(req);
+    public List<PointValue> queryFromSonTable(PointValueListReq req){
+        return pointValueService.queryFromSonTable(req);
     }
 
 }

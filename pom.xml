@@ -19,6 +19,8 @@
     	<module>demo-database-mysql</module>
         <module>demo-database-tdengine</module>
         <module>demo-cache-redis-lettuce</module>
+        <module>demo-database-neo4j</module>
+        <module>demo-database-hbase</module>
     </modules>
 
     <properties>

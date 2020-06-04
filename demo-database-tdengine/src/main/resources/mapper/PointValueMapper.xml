@@ -5,25 +5,25 @@
 
     <resultMap id="BaseResultMap" type="com.taosdata.jdbc.springbootdemo.domain.PointValue">
         <id column="time" jdbcType="TIMESTAMP" property="time" />
-        <result column="original_value" jdbcType="INTEGER" property="originalValue" />
-        <result column="number_value" jdbcType="INTEGER" property="numberValue" />
-        <result column="switcher" jdbcType="INTEGER" property="switcher" />
-        <result column="string_value" jdbcType="INTEGER" property="stringValue" />
-        <result column="monitor_id" jdbcType="BINARY" property="monitorId" />
-        <result column="point_variable_id" jdbcType="BINARY" property="pointVariableId" />
+        <result column="original_value" jdbcType="DECIMAL" property="originalValue" />
+        <result column="number_value" jdbcType="DECIMAL" property="numberValue" />
+        <result column="switcher" jdbcType="BIT" property="switcher" />
+        <result column="string_value" jdbcType="BINARY" property="stringValue" />
+        <result column="monitor_id" jdbcType="BIGINT" property="monitorId" />
+        <result column="point_variable_id" jdbcType="BIGINT" property="pointVariableId" />
         <result column="point_variable_unit" jdbcType="BINARY" property="pointVariableUnit" />
-        <result column="data_type" jdbcType="BINARY" property="dataType" />
-        <result column="trend_data_type" jdbcType="BINARY" property="trendDataType" />
+        <result column="data_type" jdbcType="INTEGER" property="dataType" />
+        <result column="trend_data_type" jdbcType="INTEGER" property="dataType" />
     </resultMap>
 
     <sql id="Base_number_column_list">
-        time, original_value, number_value, monitor_id, point_variable_id, point_variable_unit, data_type, trend_data_type
+        time, original_value, number_value, monitor_id, point_variable_id, point_variable_unit, data_type
     </sql>
     <sql id="Base_boolean_column_list">
-        time, switcher, monitor_id, point_variable_id, point_variable_unit, data_type, trend_data_type
+        time, switcher, monitor_id, point_variable_id, point_variable_unit, data_type
     </sql>
     <sql id="Base_string_column_list">
-        time, string_value, monitor_id, point_variable_id, point_variable_unit, data_type, trend_data_type
+        time, string_value, monitor_id, point_variable_id, point_variable_unit, data_type
     </sql>
     <sql id="number_column_list">
         time, original_value, number_value
@@ -48,32 +48,58 @@
             <if test="null != endTime">
                 and time &lt; #{endTime}
             </if>
-            <if test="null != trendDataType">
-                and trend_data_type = #{trendDataType}
-            </if>
         </where>
     </sql>
+    <select id="queryFromSuperTable" resultMap="BaseResultMap" parameterType="com.taosdata.jdbc.springbootdemo.domain.PointValueListReq">
+        select * from ${superTableName}
+        <include refid="where_condition"/>
+        order by time ${ascDesc}
+    </select>
+    <select id="queryFromSonTable" resultMap="BaseResultMap" parameterType="com.taosdata.jdbc.springbootdemo.domain.PointValueListReq">
+        select * from point_value_${monitorId}_${pointVariableId}
+        <where>
+            <if test="null != startTime">
+                and time &gt; #{startTime}
+            </if>
+            <if test="null != endTime">
+                and time &lt; #{endTime}
+            </if>
+        </where>
+        order by time ${ascDesc}
+    </select>
+    <select id="countFromSonTable" resultType="java.lang.Integer" parameterType="com.taosdata.jdbc.springbootdemo.domain.PointValueListReq">
+        select count(*) from point_value_${monitorId}_${pointVariableId}
+        where
+        time &gt;= #{startTime}
+        and time &lt; #{endTime}
+    </select>
+    <select id="sumFromSonTable" resultType="java.lang.Double" parameterType="com.taosdata.jdbc.springbootdemo.domain.PointValueListReq">
+        select sum(number_value) from point_value_${monitorId}_${pointVariableId}
+        where
+        time &gt;= #{startTime}
+        and time &lt; #{endTime}
+    </select>
+    <select id="queryLastNumberRecordFromSonTable" resultMap="BaseResultMap" parameterType="com.taosdata.jdbc.springbootdemo.domain.PointValueListReq">
+        select last(time) as time, last(original_value) as original_value, last(number_value) as number_value
+        from point_value_${monitorId}_${pointVariableId}
+    </select>
+    <select id="countSonTable" resultType="java.lang.Integer">
+        select count(tbname) from ${superTableName} where monitor_id = #{monitorId} and point_variable_id = #{pointVariableId}
+    </select>
     <insert id="insertNumberTable" parameterType="com.taosdata.jdbc.springbootdemo.domain.PointValueReq">
-        insert into ${tableName} using ${superTableName} tags (#{monitorId}, #{pointVariableId}, #{pointVariableUnit}, #{dataType})
+        insert into point_value_${monitorId}_${pointVariableId} using ${superTableName} tags (#{monitorId}, #{pointVariableId}, #{pointVariableUnit}, #{dataType})
         values
         (#{time}, #{originalValue}, #{numberValue})
     </insert>
     <insert id="insertBooleanTable" parameterType="com.taosdata.jdbc.springbootdemo.domain.PointValueReq">
-        insert into ${tableName} using ${superTableName} tags (#{monitorId}, #{pointVariableId}, #{pointVariableUnit}, #{dataType})
+        insert into point_value_${monitorId}_${pointVariableId} using ${superTableName} tags (#{monitorId}, #{pointVariableId}, #{pointVariableUnit}, #{dataType})
         values
         (#{time}, #{switcher})
     </insert>
     <insert id="insertStringTable" parameterType="com.taosdata.jdbc.springbootdemo.domain.PointValueReq">
-        insert into ${tableName} using ${superTableName} tags (#{monitorId}, #{pointVariableId}, #{pointVariableUnit}, #{dataType})
+        insert into point_value_${monitorId}_${pointVariableId} using ${superTableName} tags (#{monitorId}, #{pointVariableId}, #{pointVariableUnit}, #{dataType})
         values
         (#{time}, #{stringValue})
     </insert>
-
-    <select id="queryFromSonTable" resultMap="BaseResultMap" parameterType="com.taosdata.jdbc.springbootdemo.domain.QueryVariableReq">
-        select * from ${tableName}
-        <include refid="where_condition"/>
-        order by time ${ascDesc}
-    </select>
-
 
 </mapper>

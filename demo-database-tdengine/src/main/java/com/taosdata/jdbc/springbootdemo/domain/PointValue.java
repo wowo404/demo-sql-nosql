@@ -2,15 +2,14 @@ package com.taosdata.jdbc.springbootdemo.domain;
 
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.sql.Timestamp;
 
 @Data
 public class PointValue {
     //数据字段
     private Timestamp time;
-    private BigDecimal originalValue;//原始值
-    private BigDecimal numberValue;//目标值：整型值或浮点型值
+    private Double originalValue;//原始值
+    private Double numberValue;//目标值：整型值或浮点型值
     private Boolean switcher;//布尔型
     private String stringValue;//字符串值
     //标签字段

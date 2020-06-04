@@ -90,4 +90,11 @@ public class FastjsonRedisCodecTest {
         System.out.println(student1);
     }
 
+    @Test
+    public void testSet(){
+        commands.sadd("my-set-2", 1L, 2L, 3L);
+        Set<Object> smembers = commands.smembers("my-set-2");
+        System.out.println(smembers);
+    }
+
 }
