@@ -11,16 +11,17 @@
 
     <modules>
     	<module>demo-cache-ehcache</module>
-    	<module>demo-cache-memcached</module>
+        <module>demo-cache-memcached</module>
         <module>demo-cache-redis-jedis</module>
         <module>demo-database-h2</module>
         <module>demo-database-influxdb</module>
-    	<module>demo-database-mongodb</module>
-    	<module>demo-database-mysql</module>
+        <module>demo-database-mongodb</module>
+        <module>demo-database-mysql</module>
         <module>demo-database-tdengine</module>
         <module>demo-cache-redis-lettuce</module>
         <module>demo-database-neo4j</module>
         <module>demo-database-hbase</module>
+        <module>demo-cache-ehcache3</module>
     </modules>
 
     <properties>
