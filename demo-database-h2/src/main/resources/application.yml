@@ -1,13 +1,16 @@
 server:
- port: 8080
+  port: 8080
 
 spring:
- jpa:
-  show-sql: true
-  hibernate.ddl-auto: update
- h2:
-  console:
-    enabled: true
-    path: /h2-console
+  jpa:
+    show-sql: true
+    hibernate.ddl-auto: update
+  h2:
+    console:
+      settings:
+        web-allow-others: true
+        trace: true
+      enabled: true
+      path: /h2-console
 
 logging.level.root: info
