@@ -1,12 +1,8 @@
 package org.liu.mongo;
 
-import com.mongodb.MongoClient;
 import com.mongodb.MongoCredential;
 import com.mongodb.ServerAddress;
-import com.mongodb.client.FindIterable;
-import com.mongodb.client.MongoCollection;
-import com.mongodb.client.MongoCursor;
-import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.*;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.result.DeleteResult;
 import lombok.extern.slf4j.Slf4j;
@@ -57,7 +53,7 @@ public class MongoTest {
         MongoCredential credential = MongoCredential.createCredential(username, db, password.toCharArray());
         credentials.add(credential);
 
-        MongoClient client = new MongoClient(addresses, credentials);
+        MongoClient client = MongoClients.create("mongodb://jjpc:123456@127.0.0.1:27017/jingjipucha-new");
         return client.getDatabase(db);
     }
 
@@ -95,7 +91,7 @@ public class MongoTest {
         }
     }
 
-    public static void find(){
+    public static void find() {
         MongoCollection<PointValueDTO> collection = connect().getCollection("point_value_316", PointValueDTO.class);
         Bson bson = Filters.eq("eigenvalueType", 0);
         FindIterable<PointValueDTO> findIterable = collection.withCodecRegistry(pojoCodecRegistry).find(bson).sort(descending("_id"));

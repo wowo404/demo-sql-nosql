@@ -1,6 +1,9 @@
 package org.liu.mongo;
 
-import com.mongodb.*;
+import com.mongodb.Block;
+import com.mongodb.MongoClientSettings;
+import com.mongodb.MongoCredential;
+import com.mongodb.ServerAddress;
 import com.mongodb.client.*;
 import com.mongodb.client.model.Accumulators;
 import com.mongodb.client.model.Aggregates;
@@ -27,7 +30,7 @@ public class AggregationTest {
 //    static CodecRegistry pojoCodecRegistry = fromRegistries(MongoClientSettings.getDefaultCodecRegistry(),
 //            fromProviders(PojoCodecProvider.builder().automatic(true).build()));
 
-    static CodecRegistry pojoCodecRegistry = fromRegistries(MongoClient.getDefaultCodecRegistry(),
+    static CodecRegistry pojoCodecRegistry = fromRegistries(MongoClientSettings.getDefaultCodecRegistry(),
             fromProviders(PojoCodecProvider.builder().automatic(true).build()));
 
     public static MongoDatabase connect2() {
@@ -54,11 +57,11 @@ public class AggregationTest {
         MongoCredential credential = MongoCredential.createCredential(username, db, password.toCharArray());
         credentials.add(credential);
 
-        MongoClient client = new MongoClient(addresses, credentials, MongoClientOptions.builder().codecRegistry(pojoCodecRegistry).build());
+        MongoClient client = MongoClients.create("mongodb://jjpc:123456@127.0.0.1:27017/jingjipucha-new");
         return client.getDatabase(db);
     }
 
-    public static void insert(){
+    public static void insert() {
         List<MongoSaveModel.InnerModel> innerModels = new ArrayList<>();
 
         MongoSaveModel.InnerModel innerModel = new MongoSaveModel.InnerModel();
@@ -103,7 +106,7 @@ public class AggregationTest {
         }
     }
 
-    public static void query(){
+    public static void query() {
         MongoCollection<PointValueDTO> collection = connect2().getCollection("trend_data_five_min_6483", PointValueDTO.class);
         Filters.and(Filters.gte("time", 1570687800000L), Filters.lt("time", 1570687850000L));
         FindIterable<PointValueDTO> iterable = collection.find(Filters.and(Filters.gte("time", 1570687800000L), Filters.lt("time", 1570687850000L)));
@@ -114,7 +117,7 @@ public class AggregationTest {
         }
     }
 
-    public static void querySample(){
+    public static void querySample() {
         AggregateIterable<MongoSaveModel> agg = connect2().getCollection("hello")
                 .withCodecRegistry(pojoCodecRegistry).aggregate(Arrays.asList(Aggregates.sample(1)), MongoSaveModel.class);
         MongoCursor<MongoSaveModel> iterator = agg.iterator();
