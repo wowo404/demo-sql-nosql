@@ -135,6 +135,7 @@ db.getCollectionNames().forEach(
 )
 `
 * 更加复杂的查询范例
+
 `
 db.getCollectionNames().forEach(
     function(colName){
@@ -201,6 +202,7 @@ db.getCollectionNames().forEach(
     }
 )
 `
+
 * 查询值为NaN的列
 `
 db.getCollection(colName).find({'value':NaN})
@@ -231,6 +233,8 @@ db.system.js.save({
 db.eval('change_value_type()')
 `
 * mongo可以这样用js
+** 用法1：
+
 `
 Order.updateMany({
             created: {$gte: new Date(new Date().getTime() - 1 * 60 * 60 * 1000)},
@@ -241,14 +245,25 @@ Order.updateMany({
             console.info(orders);
         })
         .catch(err => next(err));
-
 `
 
-`db.getCollectionNames().forEach(
+** 用法2：
+
+`
+db.getCollectionNames().forEach(
      function(colName){
          if(colName.startsWith('trend_data_')){
              print(colName);
              db.getCollection(colName).remove({'time':{'$gt':1581564636802}});
          }
      }
- )`
+ )
+`
+* 修改数据类型
+`
+db.blockCode.find().forEach(function(x){db.blockCode.updateOne({'_id':ObjectId(x['_id'])},{$set:{level:NumberInt(x.level),nature:NumberInt(x.nature)}});})
+` 
+* 增加字段：计算公式
+`
+db.temperatures.updateMany({},[{$set:{"amount":{$add:['$amount', 1]}}}])
+`
