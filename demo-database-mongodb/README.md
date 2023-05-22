@@ -267,3 +267,7 @@ db.blockCode.find().forEach(function(x){db.blockCode.updateOne({'_id':ObjectId(x
 `
 db.temperatures.updateMany({},[{$set:{"amount":{$add:['$amount', 1]}}}])
 `
+* 根据数据类型查询数据，取值看$type函数
+`
+db.censusDataCompanyLegalEntity_2023.find({agentType:{$type:'string'}})
+`
