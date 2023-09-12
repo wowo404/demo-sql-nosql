@@ -22,6 +22,7 @@
         <module>demo-database-neo4j</module>
         <module>demo-database-hbase</module>
         <module>demo-cache-ehcache3</module>
+        <module>demo-database-hsqldb</module>
     </modules>
 
     <properties>
