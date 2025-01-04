@@ -135,7 +135,6 @@ db.getCollectionNames().forEach(
 )
 `
 * 更加复杂的查询范例
-
 `
 db.getCollectionNames().forEach(
     function(colName){
@@ -233,7 +232,7 @@ db.system.js.save({
 db.eval('change_value_type()')
 `
 * mongo可以这样用js
-** 用法1：
+ ** 用法1：
 
 `
 Order.updateMany({
@@ -247,7 +246,7 @@ Order.updateMany({
         .catch(err => next(err));
 `
 
-** 用法2：
+ ** 用法2：
 
 `
 db.getCollectionNames().forEach(
@@ -270,4 +269,17 @@ db.temperatures.updateMany({},[{$set:{"amount":{$add:['$amount', 1]}}}])
 * 根据数据类型查询数据，取值看$type函数
 `
 db.censusDataCompanyLegalEntity_2023.find({agentType:{$type:'string'}})
+`
+* mongodb的aggregate中获取array里面的object的指定字段的值
+`
+数据结构如图
+document{
+_id:1,
+a:2,
+my_arr:[{inner_a:3,inner_b:4}]
+}
+在project里要获取inner_a的值，方法如下：
+{
+show_a: {$arrayElemAt: ["$my_arr.inner_a",0]}
+}
 `
