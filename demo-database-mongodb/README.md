@@ -1,9 +1,21 @@
 # demo-database-mongodb
 
+## 使用function的小技巧
+
+> 在function中需要使用循环，比如拼接字符串，然后使用拼接字符串作为一个变量使用，有时这个变量放入执行CRUD脚本中无法生效，
+> 可以用脚本打印出来，在手动放入CRUD脚本中执行
+>
+> update，insert方法有返回值，可以使用printjson函数打印，如
+>
+> let result = db.getCollection('test').updateOne({},{$set:{name:'liu'}});
+>
+> printjson(result);
+
 ## function
+
 * 拷贝
 
-`
+```
 db.getCollection("pointValueDTO").find({}).forEach(function(obj){
     var colName = 'point_value_' + obj.ev_id;
     var count = db.getCollection(colName).count({'time':obj.time});
@@ -11,25 +23,27 @@ db.getCollection("pointValueDTO").find({}).forEach(function(obj){
         db.getCollection(colName).insert(obj);
     }
 })
-`
+```
+
 * 过滤和指定字段求和
 
-`
+```
 db.point_value_1
 .aggregate([
 {$match:{'time':{'$gte':1569351860719,'$lt':1569356860719}}},
 { $group: { _id : null, total: { $sum : '$value' } } }
 ])
-`
+```
 
 * 查询指定字段重复的数据
 
-`
+```
 db.getCollection('point_value_1').aggregate([{ $group: { _id : '$time', count: { $sum : 1 } } },{ $match: { count: { $gt : 1} } }])
-`
+```
 
 * 更改数据类型:https://blog.csdn.net/hhtnan/article/details/78902774
-`
+
+```
 db.getCollection('point_value_6527').find({'_id':ObjectId("5d1d9d7f67cb440db0019fbc")}).forEach(
     function(data){
         var newValue = parseFloat(data.value);
@@ -39,6 +53,9 @@ db.getCollection('point_value_6527').find({'_id':ObjectId("5d1d9d7f67cb440db0019
         )
     }
 )
+```
+
+```
 //查询所有的集合，过滤符合条件的集合，更改数据类型
 //原生api查询并转换成对象，会严格匹配类型转换，BigDecimal对应mongo的Decimal128
 db.getCollectionNames().forEach(
@@ -59,6 +76,9 @@ db.getCollectionNames().forEach(
         }
     }
 )
+```
+
+```
 //使用mongo自带的$addFields、$toDouble、$convert来转换
 //https://stackoverflow.com/questions/56880268/how-to-convert-numberdecimal-to-double-in-mongodb-shell
 示例
@@ -106,9 +126,11 @@ db.getCollectionNames().forEach(
         }
     }
 )
-`
-* 更改字段名，并迁移数据
-`
+```
+
+* 更改字段名，并迁移数据--不需要这么麻烦，直接使用aggregation或update with aggregation
+
+```
 db.getCollectionNames().forEach(
     function(colName){
         var pointId = parseInt(colName.replace('point_value_',''));
@@ -133,9 +155,11 @@ db.getCollectionNames().forEach(
         }
     }
 )
-`
+```
+
 * 更加复杂的查询范例
-`
+
+```
 db.getCollectionNames().forEach(
     function(colName){
         if(colName.startsWith('trend_data_')){
@@ -194,21 +218,23 @@ db.getCollectionNames().forEach(
                             {'$set':{'value': agg.next().avg}}
                         )
                     }
-                   
+               
                 }
             )
         }
     }
 )
-`
+```
 
 * 查询值为NaN的列
-`
+
+```
 db.getCollection(colName).find({'value':NaN})
-`
+```
 
 * 存储过程，即函数function，使用这种方法执行function需要执行账户有权限
-`
+
+```
 db.system.js.save({
     _id:'change_value_type',
     value:function() {
@@ -230,25 +256,27 @@ db.system.js.save({
 }
 })
 db.eval('change_value_type()')
-`
+```
+
 * mongo可以这样用js
- ** 用法1：
 
-`
-Order.updateMany({
-            created: {$gte: new Date(new Date().getTime() - 1 * 60 * 60 * 1000)},
-            $or: [{practiceUnit: {$exists: false}}, {practiceUnit: ''}],
-            status: 'waiting'
-        },{$set: {practiceUnit: 'internal'}})
-        .then(orders => {
-            console.info(orders);
-        })
-        .catch(err => next(err));
-`
+  - 用法1：
 
- ** 用法2：
+  ```
+  Order.updateMany({
+              created: {$gte: new Date(new Date().getTime() - 1 * 60 * 60 * 1000)},
+              $or: [{practiceUnit: {$exists: false}}, {practiceUnit: ''}],
+              status: 'waiting'
+          },{$set: {practiceUnit: 'internal'}})
+          .then(orders => {
+              console.info(orders);
+          })
+          .catch(err => next(err));
+  ```
 
-`
+  - 用法2：
+
+```
 db.getCollectionNames().forEach(
      function(colName){
          if(colName.startsWith('trend_data_')){
@@ -257,21 +285,43 @@ db.getCollectionNames().forEach(
          }
      }
  )
-`
+```
+
 * 修改数据类型
-`
+
+```
 db.blockCode.find().forEach(function(x){db.blockCode.updateOne({'_id':ObjectId(x['_id'])},{$set:{level:NumberInt(x.level),nature:NumberInt(x.nature)}});})
-` 
+```
+
+
+> 下面这个示例更加简单，性能更好
+
+
+```mongodb-json
+
+ db.agricultureLeadingCompany.updateMany(
+ {},
+ [
+	{$set:{authenticationYear:{$toInt:'$authenticationYear'}}}
+ ]
+ )
+```
+
 * 增加字段：计算公式
-`
+
+```
 db.temperatures.updateMany({},[{$set:{"amount":{$add:['$amount', 1]}}}])
-`
+```
+
 * 根据数据类型查询数据，取值看$type函数
-`
+
+```
 db.censusDataCompanyLegalEntity_2023.find({agentType:{$type:'string'}})
-`
+```
+
 * mongodb的aggregate中获取array里面的object的指定字段的值
-`
+
+```
 数据结构如图
 document{
 _id:1,
@@ -282,4 +332,18 @@ my_arr:[{inner_a:3,inner_b:4}]
 {
 show_a: {$arrayElemAt: ["$my_arr.inner_a",0]}
 }
-`
+```
+
+* 将字段A的数据迁移到字段B，并删除字段A
+
+  - 使用update with aggregation实现，和普通update相比，第二个参数是中括号
+
+  ```mongodb-json
+  db.getCollection('test').updateMany(
+  {},
+  [
+    {$set: {a: '$b'}},
+    {unset: ['b','c']}
+  ])
+  ```
+  - 直接使用aggregation实现
