@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.net.URL;
 
 /**
+ * 此类测试的ehcache版本是2.5.0
  * 参考博文
  * https://elim.iteye.com/blog/2112170
  */

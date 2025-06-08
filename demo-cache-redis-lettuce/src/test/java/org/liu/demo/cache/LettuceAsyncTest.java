@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import io.lettuce.core.LettuceFutures;
 import io.lettuce.core.RedisClient;
 import io.lettuce.core.RedisFuture;
+import io.lettuce.core.SetArgs;
 import io.lettuce.core.api.StatefulRedisConnection;
 import io.lettuce.core.api.async.RedisAsyncCommands;
 import org.demo.cache.pojo.Student;
@@ -44,6 +45,12 @@ public class LettuceAsyncTest {
     public void destroy(){
 //        connection.close();
 //        redisClient.shutdown();
+    }
+
+    @Test
+    public void testAsyncPing() throws Exception {
+        RedisFuture<String> redisFuture = commands.ping();
+        System.out.println("Ping result:" + redisFuture.get());
     }
 
     @Test
@@ -190,6 +197,19 @@ public class LettuceAsyncTest {
                 return "other default value";
             }
         });
+    }
+
+    @Test
+    public void testAsyncSetAndGet2() throws Exception {
+        SetArgs setArgs = SetArgs.Builder.nx().ex(5);
+        CompletableFuture<Void> result =
+                (CompletableFuture<Void>) commands.set("name", "throwable", setArgs)
+                        .thenAcceptBoth(commands.get("name"),
+                                (s, g) -> {
+                                    System.out.println("Set命令返回:" + s);
+                                    System.out.println("Get命令返回:" + g);
+                                });
+        result.get();
     }
 
 }

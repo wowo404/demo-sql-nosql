@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <modules>
-    	<module>demo-cache-ehcache</module>
+        <module>demo-cache-ehcache</module>
         <module>demo-cache-memcached</module>
         <module>demo-cache-redis-jedis</module>
         <module>demo-database-h2</module>
@@ -23,9 +23,12 @@
         <module>demo-database-hbase</module>
         <module>demo-cache-ehcache3</module>
         <module>demo-database-hsqldb</module>
+        <module>demo-database-cassandra</module>
     </modules>
 
     <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -75,10 +78,6 @@
                 <plugin>
                     <artifactId>maven-site-plugin</artifactId>
                     <version>3.7.1</version>
-                </plugin>
-                <plugin>
-                    <artifactId>maven-project-info-reports-plugin</artifactId>
-                    <version>3.0.0</version>
                 </plugin>
             </plugins>
         </pluginManagement>
